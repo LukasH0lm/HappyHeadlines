@@ -1,0 +1,21 @@
+[workspace]
+members = [
+    "article_service",
+    "comment_service",
+    "profanity_service",
+    "draft_service",
+    "publisher_service",
+    "subscriber_service",
+    "newsletter_service",
+    "website",
+    "webapp",
+]
+resolver = "2"
+
+[workspace.dependencies]
+opentelemetry          = { version = "0.21", features = ["trace"] }
+opentelemetry_sdk      = { version = "0.21", features = ["rt-tokio", "trace"] }
+opentelemetry-otlp     = { version = "0.14", default-features = false, features = ["trace", "grpc-tonic"] }
+tracing                = "0.1"
+tracing-subscriber     = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-opentelemetry  = "0.22"

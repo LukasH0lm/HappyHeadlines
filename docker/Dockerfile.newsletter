@@ -1,0 +1,10 @@
+FROM rust:latest AS builder
+RUN apt-get update && apt-get install -y pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+RUN cargo build --release --package newsletter_service
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y libssl3 ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/target/release/newsletter_service /usr/local/bin/newsletter_service
+CMD ["newsletter_service"]

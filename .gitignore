@@ -1,0 +1,27 @@
+# Rust
+target/
+
+# AI assistant files
+CLAUDE.md
+GEMINI.md
+AGENTS.md
+.claude/
+.cursor/
+.aider*
+.copilot/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Docker
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Worktrees
+.worktrees/

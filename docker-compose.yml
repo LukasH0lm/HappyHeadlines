@@ -1,0 +1,612 @@
+services:
+
+  # ── Load balancer ────────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "3030:3030"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - article_api_1
+      - article_api_2
+      - article_api_3
+
+  # ── X-axis: 3 stateless API instances ────────────────────────────────────────
+  article_api_1:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "3031"
+      SHARD_MODE: "false"
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      SHARD_GLOBAL_URL:        http://article_db_global:4000
+      SHARD_AFRICA_URL:        http://article_db_africa:4001
+      SHARD_ASIA_URL:          http://article_db_asia:4002
+      SHARD_EUROPE_URL:        http://article_db_europe:4003
+      SHARD_NORTH_AMERICA_URL: http://article_db_north_america:4004
+      SHARD_SOUTH_AMERICA_URL: http://article_db_south_america:4005
+      SHARD_AUSTRALIA_URL:     http://article_db_australia:4006
+      SHARD_ANTARCTICA_URL:    http://article_db_antarctica:4007
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      article_db_global:
+        condition: service_healthy
+      article_db_africa:
+        condition: service_healthy
+      article_db_asia:
+        condition: service_healthy
+      article_db_europe:
+        condition: service_healthy
+      article_db_north_america:
+        condition: service_healthy
+      article_db_south_america:
+        condition: service_healthy
+      article_db_australia:
+        condition: service_healthy
+      article_db_antarctica:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_api_2:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "3032"
+      SHARD_MODE: "false"
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      SHARD_GLOBAL_URL:        http://article_db_global:4000
+      SHARD_AFRICA_URL:        http://article_db_africa:4001
+      SHARD_ASIA_URL:          http://article_db_asia:4002
+      SHARD_EUROPE_URL:        http://article_db_europe:4003
+      SHARD_NORTH_AMERICA_URL: http://article_db_north_america:4004
+      SHARD_SOUTH_AMERICA_URL: http://article_db_south_america:4005
+      SHARD_AUSTRALIA_URL:     http://article_db_australia:4006
+      SHARD_ANTARCTICA_URL:    http://article_db_antarctica:4007
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_api_3:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "3033"
+      SHARD_MODE: "false"
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      SHARD_GLOBAL_URL:        http://article_db_global:4000
+      SHARD_AFRICA_URL:        http://article_db_africa:4001
+      SHARD_ASIA_URL:          http://article_db_asia:4002
+      SHARD_EUROPE_URL:        http://article_db_europe:4003
+      SHARD_NORTH_AMERICA_URL: http://article_db_north_america:4004
+      SHARD_SOUTH_AMERICA_URL: http://article_db_south_america:4005
+      SHARD_AUSTRALIA_URL:     http://article_db_australia:4006
+      SHARD_ANTARCTICA_URL:    http://article_db_antarctica:4007
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  # ── Z-axis: 8 isolated Postgres shard services ───────────────────────────────
+  article_db_global:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4000"
+      SHARD_MODE: "true"
+      CONTINENT: global
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_global:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_global:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_africa:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4001"
+      SHARD_MODE: "true"
+      CONTINENT: africa
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_africa:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_africa:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_asia:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4002"
+      SHARD_MODE: "true"
+      CONTINENT: asia
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_asia:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_asia:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_europe:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4003"
+      SHARD_MODE: "true"
+      CONTINENT: europe
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_europe:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_europe:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_north_america:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4004"
+      SHARD_MODE: "true"
+      CONTINENT: north_america
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_north_america:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_north_america:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_south_america:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4005"
+      SHARD_MODE: "true"
+      CONTINENT: south_america
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_south_america:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_south_america:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_australia:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4006"
+      SHARD_MODE: "true"
+      CONTINENT: australia
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_australia:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_australia:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  article_db_antarctica:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.article
+    environment:
+      ARTICLE_SERVICE_PORT: "4007"
+      SHARD_MODE: "true"
+      CONTINENT: antarctica
+      DATABASE_URL: postgres://postgres:postgres@postgres_article_antarctica:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_article_antarctica:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  # ── Application services ─────────────────────────────────────────────────────
+  comment_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.comment
+    environment:
+      COMMENT_SERVICE_PORT: "6060"
+      PROFANITY_SERVICE_URL: http://profanity_service:5050/profanity
+      PROFANITY_TIMEOUT_SECS: "2"
+      DATABASE_URL: postgres://postgres:postgres@postgres_comment:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      profanity_service:
+        condition: service_started
+      postgres_comment:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  postgres_profanity:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: profanity
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_profanity:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  profanity_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.profanity
+    environment:
+      PROFANITY_SERVICE_PORT: "5050"
+      DATABASE_URL: postgres://postgres:postgres@postgres_profanity:5432/profanity
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_profanity:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  draft_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.draft
+    environment:
+      DRAFT_SERVICE_PORT: "7070"
+      DATABASE_URL: postgres://postgres:postgres@postgres_draft:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_draft:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    ports:
+      - "7070:7070"
+
+  publisher_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.publisher
+    environment:
+      PUBLISHER_SERVICE_PORT: "8080"
+      PROFANITY_SERVICE_URL: http://profanity_service:5050/profanity
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      profanity_service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    ports:
+      - "8080:8080"
+
+  subscriber_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.subscriber
+    environment:
+      SUBSCRIBER_SERVICE_PORT: "9191"
+      DATABASE_URL: postgres://postgres:postgres@postgres_subscriber:5432/app
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      postgres_subscriber:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    ports:
+      - "9191:9191"
+
+  newsletter_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.newsletter
+    environment:
+      NEWSLETTER_SERVICE_PORT: "9090"
+      ARTICLE_SERVICE_URL: http://nginx:3030
+      SUBSCRIBER_SERVICE_URL: http://subscriber_service:9191
+      NEWSLETTER_INTERVAL_SECS: "86400"
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2f
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      nginx:
+        condition: service_started
+      subscriber_service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+
+  webapp:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.webapp
+    ports:
+      - "8001:8001"
+    environment:
+      WEBAPP_PORT: "8001"
+      DRAFT_SERVICE_URL: http://draft_service:7070
+      PUBLISHER_SERVICE_URL: http://publisher_service:8080
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      - draft_service
+      - publisher_service
+      - jaeger
+
+  website:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.website
+    ports:
+      - "8000:8000"
+    environment:
+      WEBSITE_PORT: "8000"
+      ARTICLE_SERVICE_URL: http://nginx:3030
+      COMMENT_SERVICE_URL: http://comment_service:6060
+      SUBSCRIBER_SERVICE_URL: http://subscriber_service:9191
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      - nginx
+      - comment_service
+      - subscriber_service
+      - jaeger
+
+  # ── Z-axis Postgres containers (one per continent shard) ─────────────────────
+  postgres_article_global:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_global:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_africa:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_africa:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_asia:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_asia:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_europe:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_europe:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_north_america:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_north_america:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_south_america:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_south_america:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_australia:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_australia:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_article_antarctica:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_article_antarctica:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_comment:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_comment:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_subscriber:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_subscriber:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_draft:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata_draft:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Message queue ─────────────────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # ── Observability ─────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  loki:
+    image: grafana/loki:latest
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./infra/loki/loki.yml:/etc/loki/local-config.yaml:ro
+    command: -config.file=/etc/loki/local-config.yaml
+
+  promtail:
+    image: grafana/promtail:latest
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./infra/promtail/promtail.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+# ── Named volumes (data persists across restarts) ─────────────────────────────
+volumes:
+  pgdata_article_global:
+  pgdata_article_africa:
+  pgdata_article_asia:
+  pgdata_article_europe:
+  pgdata_article_north_america:
+  pgdata_article_south_america:
+  pgdata_article_australia:
+  pgdata_article_antarctica:
+  pgdata_comment:
+  pgdata_subscriber:
+  pgdata_draft:
+  pgdata_profanity:

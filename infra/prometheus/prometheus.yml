@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: article_api
+    static_configs:
+      - targets:
+          - article_api_1:3031
+          - article_api_2:3032
+          - article_api_3:3033
+    metrics_path: /metrics
+
+  - job_name: comment_service
+    static_configs:
+      - targets:
+          - comment_service:6060
+    metrics_path: /metrics
